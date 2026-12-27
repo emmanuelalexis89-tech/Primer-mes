@@ -142,7 +142,7 @@ footer{text-align:center;padding:10px 18px 44px}
   /* ===== CONFIGURACIÓN =====
      ntfyTopic: tema de ntfy.sh (te llega una notificación al celular al instante).
      cbPhone / cbKey: opcional, aviso por WhatsApp con CallMeBot (tu número con lada y tu apikey). */
-  var CONFIG={ntfyTopic:"primermes-qmVeXj5jDz_ChQ",cbPhone:"",cbKey:""};
+  var CONFIG={ntfyTopic:"primermes-qmVeXj5jDz_ChQ",email:"emmanuelalexis89@gmail.com",cbPhone:"",cbKey:""};
   /* Edita aquí tus cupones (emoji, título, detalle) */
   var COUPONS=[
     ["🍬","Una bolsa de gomitas","Elige tu sabor favorito"],
@@ -185,9 +185,18 @@ footer{text-align:center;padding:10px 18px 44px}
     var f=document.createElement("form");f.method="GET";f.action=base+"/publish";f.target="ntfyframe";f.style.display="none";
     [["title",T],["tags","heart"],["priority","4"],["message",msg]].forEach(function(p){var i=document.createElement("input");i.type="hidden";i.name=p[0];i.value=p[1];f.appendChild(i)});
     document.body.appendChild(f);f.submit();setTimeout(function(){f.remove()},1500);return "formulario"}
-  if(DEBUG){var P=document.createElement("div");P.style.cssText="text-align:center;margin-top:10px";[["A fetch","fetch"],["B beacon","beacon"],["C formulario","form"]].forEach(function(m){var b=document.createElement("button");b.className="btn";b.style.margin="4px";b.textContent="Probar "+m[0];b.onclick=function(){dbg("probando "+m[0]+" → "+ntfySend("Prueba "+m[0],m[1]))};P.appendChild(b)});document.getElementById("cpmsg").after(P)}
+  if(DEBUG){var P=document.createElement("div");P.style.cssText="text-align:center;margin-top:10px";[["A fetch","fetch"],["B beacon","beacon"],["C formulario","form"],["D correo","mail"]].forEach(function(m){var b=document.createElement("button");b.className="btn";b.style.margin="4px";b.textContent="Probar "+m[0];b.onclick=function(){if(m[1]==="mail"){dbg("probando D correo");emailSend("Prueba D correo")}else{dbg("probando "+m[0]+" → "+ntfySend("Prueba "+m[0],m[1]))}};P.appendChild(b)});document.getElementById("cpmsg").after(P)}
+  function emailForm(msg,subj){
+    var fr=document.getElementById("mailframe");if(!fr){fr=document.createElement("iframe");fr.name=fr.id="mailframe";fr.hidden=true;document.body.appendChild(fr)}
+    var f=document.createElement("form");f.method="POST";f.action="https://formsubmit.co/"+CONFIG.email;f.target="mailframe";f.style.display="none";
+    [["message",msg],["_subject",subj],["_captcha","false"],["_template","basic"]].forEach(function(p){var i=document.createElement("input");i.type="hidden";i.name=p[0];i.value=p[1];f.appendChild(i)});
+    document.body.appendChild(f);f.submit();setTimeout(function(){f.remove()},1500);dbg("correo por formulario")}
+  function emailSend(msg){
+    var subj="Cupón abierto 🎟️";
+    fetch("https://formsubmit.co/ajax/"+CONFIG.email,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({_subject:subj,_captcha:"false",_template:"basic",message:msg})}).then(function(r){dbg("correo "+r.status)}).catch(function(e){dbg("correo falló: "+e);emailForm(msg,subj)})}
   function notify(msg){
     try{if(CONFIG.ntfyTopic){dbg("envío: "+ntfySend(msg))}}catch(e){dbg("error: "+e)}
+    try{if(CONFIG.email){emailSend(msg)}}catch(e){dbg("correo error: "+e)}
     try{if(CONFIG.cbPhone&&CONFIG.cbKey){new Image().src="https://api.callmebot.com/whatsapp.php?phone="+encodeURIComponent(CONFIG.cbPhone)+"&text="+encodeURIComponent(msg)+"&apikey="+encodeURIComponent(CONFIG.cbKey)}}catch(e){}
   }
   var KEY="segundo-mes-cupones-v2",done=[];
