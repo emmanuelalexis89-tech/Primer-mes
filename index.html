@@ -177,8 +177,17 @@ footer{text-align:center;padding:10px 18px 44px}
 
   /* ===== Cupones con aviso automático ===== */
   var DEBUG=/[?&]debug/.test(location.search);function dbg(t){if(DEBUG){var m=document.getElementById("cpmsg");m.textContent+=" ["+t+"]"}}
+  function ntfySend(msg,how){
+    var base="https://ntfy.sh/"+encodeURIComponent(CONFIG.ntfyTopic),T="Cupón abierto 🎟️";
+    if(how==="fetch"){fetch(base+"/publish?title="+encodeURIComponent(T)+"&tags=heart&priority=4&message="+encodeURIComponent(msg)).then(function(r){dbg("fetch "+r.status)}).catch(function(e){dbg("fetch falló: "+e)});return "fetch"}
+    if(!how||how==="beacon"){try{if(navigator.sendBeacon&&navigator.sendBeacon(base+"?title="+encodeURIComponent(T)+"&tags=heart&priority=4",msg))return "beacon"}catch(e){}}
+    var fr=document.getElementById("ntfyframe");if(!fr){fr=document.createElement("iframe");fr.name=fr.id="ntfyframe";fr.hidden=true;document.body.appendChild(fr)}
+    var f=document.createElement("form");f.method="GET";f.action=base+"/publish";f.target="ntfyframe";f.style.display="none";
+    [["title",T],["tags","heart"],["priority","4"],["message",msg]].forEach(function(p){var i=document.createElement("input");i.type="hidden";i.name=p[0];i.value=p[1];f.appendChild(i)});
+    document.body.appendChild(f);f.submit();setTimeout(function(){f.remove()},1500);return "formulario"}
+  if(DEBUG){var P=document.createElement("div");P.style.cssText="text-align:center;margin-top:10px";[["A fetch","fetch"],["B beacon","beacon"],["C formulario","form"]].forEach(function(m){var b=document.createElement("button");b.className="btn";b.style.margin="4px";b.textContent="Probar "+m[0];b.onclick=function(){dbg("probando "+m[0]+" → "+ntfySend("Prueba "+m[0],m[1]))};P.appendChild(b)});document.getElementById("cpmsg").after(P)}
   function notify(msg){
-    try{if(CONFIG.ntfyTopic){var u="https://ntfy.sh/"+encodeURIComponent(CONFIG.ntfyTopic)+"/publish?title="+encodeURIComponent("Cupón abierto 🎟️")+"&tags=heart&priority=4&message="+encodeURIComponent(msg);fetch(u,{keepalive:true}).then(function(r){dbg("ntfy: "+r.status)}).catch(function(err){dbg("ntfy falló: "+err);new Image().src=u})}}catch(e){dbg("error: "+e)}
+    try{if(CONFIG.ntfyTopic){dbg("envío: "+ntfySend(msg))}}catch(e){dbg("error: "+e)}
     try{if(CONFIG.cbPhone&&CONFIG.cbKey){new Image().src="https://api.callmebot.com/whatsapp.php?phone="+encodeURIComponent(CONFIG.cbPhone)+"&text="+encodeURIComponent(msg)+"&apikey="+encodeURIComponent(CONFIG.cbKey)}}catch(e){}
   }
   var KEY="segundo-mes-cupones-v2",done=[];
