@@ -176,8 +176,9 @@ footer{text-align:center;padding:10px 18px 44px}
   show();
 
   /* ===== Cupones con aviso automático ===== */
+  var DEBUG=/[?&]debug/.test(location.search);function dbg(t){if(DEBUG){var m=document.getElementById("cpmsg");m.textContent+=" ["+t+"]"}}
   function notify(msg){
-    try{if(CONFIG.ntfyTopic){new Image().src="https://ntfy.sh/"+encodeURIComponent(CONFIG.ntfyTopic)+"/publish?title="+encodeURIComponent("Cupón abierto 🎟️")+"&tags=heart&priority=4&message="+encodeURIComponent(msg)}}catch(e){}
+    try{if(CONFIG.ntfyTopic){var u="https://ntfy.sh/"+encodeURIComponent(CONFIG.ntfyTopic)+"/publish?title="+encodeURIComponent("Cupón abierto 🎟️")+"&tags=heart&priority=4&message="+encodeURIComponent(msg);fetch(u,{keepalive:true}).then(function(r){dbg("ntfy: "+r.status)}).catch(function(err){dbg("ntfy falló: "+err);new Image().src=u})}}catch(e){dbg("error: "+e)}
     try{if(CONFIG.cbPhone&&CONFIG.cbKey){new Image().src="https://api.callmebot.com/whatsapp.php?phone="+encodeURIComponent(CONFIG.cbPhone)+"&text="+encodeURIComponent(msg)+"&apikey="+encodeURIComponent(CONFIG.cbKey)}}catch(e){}
   }
   var KEY="segundo-mes-cupones-v2",done=[];
@@ -188,7 +189,7 @@ footer{text-align:center;padding:10px 18px 44px}
     var btn=document.createElement("button");btn.className="cp";btn.innerHTML='<span class="e">🎟️</span><b>Cupón sorpresa</b><small>Toca para abrir</small>';
     if(done.indexOf(i)>-1)reveal(btn,c);
     btn.addEventListener("click",function(ev){
-      if(btn.classList.contains("open"))return;var today=new Date().toDateString(),last="";try{last=localStorage.getItem(KEY+"-dia")||""}catch(e){}if(last===today){msg.textContent="Hoy ya abriste tu cupón 💕 Mañana te espera otra sorpresa.";return}
+      if(btn.classList.contains("open"))return;var today=new Date().toDateString(),last="";try{last=localStorage.getItem(KEY+"-dia")||""}catch(e){}if(last===today&&!DEBUG){msg.textContent="Hoy ya abriste tu cupón 💕 Mañana te espera otra sorpresa.";return}
       reveal(btn,c);try{localStorage.setItem(KEY+"-dia",today)}catch(e){}var p=center(btn);burst(p[0],p[1],18);
       done.push(i);try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}
       notify("Ámbar abrió el cupón: "+c[0]+" "+c[1]+" ("+c[2]+")");
